@@ -193,7 +193,7 @@ async def synthesize_audio(script_text, output_mp3_path):
 
         if line_clean.startswith("James:"):
             text = line_clean.replace("James:", "", 1).strip()
-            voice = "en-GB-ThomasNeural" \# UK Male Voice
+            voice = "en-GB-ThomasNeural" # UK Male Voice
         elif line_clean.startswith("Claire:"):
             text = line_clean.replace("Claire:", "", 1).strip()
             voice = "en-GB-MaisieNeural" # Fluid UK Female Voice
