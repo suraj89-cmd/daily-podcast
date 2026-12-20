@@ -3,6 +3,7 @@ import asyncio
 import re
 import feedparser
 
+import subprocess
 import edge_tts
 
 from datetime import datetime
@@ -181,51 +182,47 @@ Raw Daily News Context:
 # 4. Synthesize Audio Using Edge TTS
 async def synthesize_audio(script_text, output_mp3_path):
     lines = script_text.strip().split("\n")
-
     audio_chunks = []
+    prev_text = ""
 
-    for idx, line in enumerate(lines):
-        line = line.strip()
+    for idx, raw_line in enumerate(lines):
+        line = raw_line.strip()
+        
+        # Clean markdown bolding like **James**: or **Claire**:
+        line_clean = re.sub(r'^\**([A-Za-z]+)\**:\s*', r'\1: ', line)
 
-        if line.startswith("James:"):
-            text = line.replace("James:", "", 1).strip()
-            voice = "en-GB-ThomasNeural"
-
-        elif line.startswith("Claire:"):
-            text = line.replace("Claire:", "", 1).strip()
+        if line_clean.startswith("James:"):
+            text = line_clean.replace("James:", "", 1).strip()
+            voice = "en-GB-ThomasNeural" \# UK Male Voice
+        elif line_clean.startswith("Claire:"):
+            text = line_clean.replace("Claire:", "", 1).strip()
             voice = "en-GB-MaisieNeural" # Fluid UK Female Voice
-
         else:
             continue
-
-        temp_file = f"temp_{idx}.mp3"
-        # Adding slight rate adjustment makes speech sound more conversational 
-        communicate = edge_tts.Communicate(text, voice, rate="+2%")
-        await communicate.save(temp_file)
-        audio_chunks.append(temp_file)
-
-        if not text:
+        
+        # Skip empty lines or duplicate consecutive lines
+        if not text or text == prev_text:
             continue
-
-        temp_file = f"temp_{idx}.mp3"
-
-        communicate = edge_tts.Communicate(text, voice)
-
+        prev_text = text
+        temp_file = f"temp_{idx:04d}.mp3"
+        
+        # Adding slight rate adjustment makes speech sound more conversational 
+        communicate = edge_tts.Communicate(text, voice, rate="+15%")
         await communicate.save(temp_file)
-
         audio_chunks.append(temp_file)
 
-    # Concatenate MP3 chunks into a single daily file
-    try:
-        with open(output_mp3_path, "wb") as outfile:
-            for chunk in audio_chunks:
-                with open(chunk, "rb") as infile:
-                    outfile.write(infile.read())
-
-    finally:
+    # Cleanly concat MP3 files using ffmpeg (strips duplicate ID3 headers) 
+    list_file = "file_list.txt"
+    with open(list_file, "w") as f:
         for chunk in audio_chunks:
-            if os.path.exists(chunk):
-                os.remove(chunk)
+            f.write(f"file '{chunk}'\n")
+    subprocess.run([ "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_file, "-c", "copy", output_mp3_path], check=True)
+    
+    # Clean up temporary chunk files 
+    os.remove(list_file)
+    for chunk in audio_chunks:
+        if os.path.exists(chunk):
+            os.remove(chunk)
 
 
 # 5. Update Podcast RSS Feed
