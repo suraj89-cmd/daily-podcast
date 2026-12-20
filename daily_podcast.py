@@ -8,6 +8,7 @@ from google import genai
 from xml.etree import ElementTree as ET
 
 
+
 # 1. Topic RSS Feeds Mapping
 FEEDS = {
     # 1. Global News
@@ -25,6 +26,7 @@ FEEDS = {
     # 5. Financial Markets & Economy
     "Financial Markets - BBC": "https://feeds.bbci.co.uk/news/business/rss.xml",
     "Financial Markets - Yahoo": "https://feeds.finance.yahoo.com/rss/2.0/headline?s=^GSPC,MSFT,NVDA,TSLA&region=US&lang=en-US",
+    "Financial Times": "https://www.ft.com/companies?format=rss",
 
     # 6. Risk & Regulatory News
     "Bank of England & PRA": "https://www.bankofengland.co.uk/rss/news",
@@ -36,6 +38,7 @@ FEEDS = {
 
     # 8. Self Driving Cars & Autonomous Vehicles
     "Self Driving Cars - Motor1": "https://www.motor1.com/rss/category/autonomous-vehicles/",
+    "Waymo": "https://waymo.com/blog/rss.xml",
 
     # 9. Maths Breakthroughs
     "Maths Breakthroughs": "https://www.quantamagazine.org/mathematics/feed/",
@@ -46,6 +49,7 @@ FEEDS = {
     # 11. Manchester United
     "Manchester United": "https://feeds.bbci.co.uk/sport/football/teams/manchester-united/rss.xml",
 }
+
 
 
 
