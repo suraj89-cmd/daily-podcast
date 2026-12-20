@@ -37,6 +37,10 @@ def fetch_rss_summaries():
 
         feed = feedparser.parse(url)
 
+        if feed.bozo:
+            print(f"Warning: Problem reading {category}: {feed.bozo_exception}")
+        continue
+
         gathered_text += f"\n=== CATEGORY: {category} ===\n"
 
         for entry in feed.entries[:3]:
