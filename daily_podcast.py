@@ -1,1 +1,234 @@
-import os import re import asyncio import feedparser import edge\_tts from datetime import datetime from xml.etree import ElementTree as ET from google import genai # 1\. Topic RSS Feeds Mapping FEEDS = { "Global News": "https://feeds.bbci.co.uk/news/world/rss.xml", "UK News": "https://feeds.bbci.co.uk/news/uk/rss.xml", "London Events": "[suspicious link removed]", "Ruislip Local News": "[suspicious link removed]", "Financial Markets &amp; Economy": "[suspicious link removed]", "Risk &amp; Regulation (PRA/ECB/BCBS)": "[suspicious link removed]", "AI Models": "[suspicious link removed]", "Self Driving Cars": "[suspicious link removed]", "Maths Breakthroughs": "[suspicious link removed]", "Pharma &amp; Clinical Trials": "[suspicious link removed]", "Manchester United": "https://feeds.bbci.co.uk/sport/football/teams/manchester-united/rss.xml" } def fetch\_rss\_summaries(): gathered\_text = "" for category, url in FEEDS.items(): feed = feedparser.parse(url) gathered\_text += f"\\n=== CATEGORY: {category} ===\\n" for entry in feed.entries[:3]: title = entry.get('title', '') summary = entry.get('summary', entry.get('description', '')) gathered\_text += f"- Title: {title}\\n Summary: {summary}\\n" return gathered\_text def generate\_script(raw\_news): client = genai.Client(api\_key=os.environ.get("GEMINI\_API\_KEY")) prompt = f""" You are the executive producer and scriptwriter for a daily 5 to 7 minute personalized podcast called "Daily Catchup". Format: A natural, dynamic 2-host conversation between: - Host A (James): Warm, engaging UK news anchor who leads the show and asks great questions. - Host B (Claire): Sharp financial, tech, and sports analyst who provides deep context and insights. Curate the top 5 to 6 most significant stories from the news below. Skip any quiet categories. Ensure natural transitions between topics. Keep the conversation engaging, conversational, and concise. CRITICAL OUTPUT FORMAT: Output ONLY line-by-line dialogue in this exact format: James: [James's dialogue line] Claire: [Claire's dialogue line] Raw Daily News Context: {raw\_news} """ response = client.models.generate\_content( model='gemini-2.5-flash', contents=prompt, ) return response.text async def synthesize\_audio(script\_text, output\_mp3\_path): lines = script\_text.strip().split('\\n') audio\_chunks = [] for idx, line in enumerate(lines): line = line.strip() if line.startswith("James:"): text = line.replace("James:", "").strip() voice = "en-GB-RyanNeural" elif line.startswith("Claire:"): text = line.replace("Claire:", "").strip() voice = "en-GB-SoniaNeural" else: continue temp\_file = f"temp\_{idx}.mp3" communicate = edge\_tts.Communicate(text, voice) await communicate.save(temp\_file) audio\_chunks.append(temp\_file) # Concatenate MP3 chunks into single daily file with open(output\_mp3\_path, 'wb') as outfile: for chunk in audio\_chunks: with open(chunk, 'rb') as infile: outfile.write(infile.read()) os.remove(chunk) def update\_rss\_feed(ep\_filename, ep\_title, repo\_owner, repo\_name): os.makedirs("docs", exist\_ok=True) feed\_path = "docs/feed.xml" base\_url = f"https://{repo\_owner}.github.io/{repo\_name}" audio\_url = f"{base\_url}/{ep\_filename}" rss = f""" """ with open(feed\_path, "w") as f: f.write(rss) async def main(): print("Fetching RSS news...") news\_text = fetch\_rss\_summaries() print("Generating podcast script with Gemini...") script = generate\_script(news\_text) os.makedirs("docs/episodes", exist\_ok=True) date\_str = datetime.now().strftime("%Y-%m-%d") mp3\_filename = f"episodes/{date\_str}.mp3" full\_mp3\_path = f"docs/{mp3\_filename}" print("Synthesizing audio with Edge-TTS...") await synthesize\_audio(script, full\_mp3\_path) repo\_slug = os.environ.get("GITHUB\_REPOSITORY", "user/repo") owner, repo = repo\_slug.split("/") print("Updating Podcast RSS feed...") update\_rss\_feed(mp3\_filename, f"Daily Briefing - {date\_str}", owner, repo) print("Complete!") if \_\_name\_\_ == "\_\_main\_\_": asyncio.run(main())
+
+import os
+import asyncio
+import feedparser
+import edge_tts
+
+from datetime import datetime
+from google import genai
+from xml.etree import ElementTree as ET
+
+
+# 1. Topic RSS Feeds Mapping
+FEEDS = {
+    "Global News": "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "UK News": "https://feeds.bbci.co.uk/news/uk/rss.xml",
+    "London Events": "YOUR_RSS_URL_HERE",
+    "Ruislip Local News": "YOUR_RSS_URL_HERE",
+    "Financial Markets & Economy": "YOUR_RSS_URL_HERE",
+    "Risk & Regulation (PRA/ECB/BCBS)": "YOUR_RSS_URL_HERE",
+    "AI Models": "YOUR_RSS_URL_HERE",
+    "Self Driving Cars": "YOUR_RSS_URL_HERE",
+    "Maths Breakthroughs": "YOUR_RSS_URL_HERE",
+    "Pharma & Clinical Trials": "YOUR_RSS_URL_HERE",
+    "Manchester United": (
+        "https://feeds.bbci.co.uk/sport/football/"
+        "teams/manchester-united/rss.xml"
+    ),
+}
+
+
+# 2. Fetch RSS News Summaries
+def fetch_rss_summaries():
+    gathered_text = ""
+
+    for category, url in FEEDS.items():
+        if url == "YOUR_RSS_URL_HERE":
+            continue
+
+        feed = feedparser.parse(url)
+
+        gathered_text += f"\n=== CATEGORY: {category} ===\n"
+
+        for entry in feed.entries[:3]:
+            title = entry.get("title", "")
+            summary = entry.get(
+                "summary",
+                entry.get("description", "")
+            )
+
+            gathered_text += (
+                f"- Title: {title}\n"
+                f"  Summary: {summary}\n"
+            )
+
+    return gathered_text
+
+
+# 3. Generate Podcast Script Using Gemini
+def generate_script(raw_news):
+    client = genai.Client(
+        api_key=os.environ.get("GEMINI_API_KEY")
+    )
+
+    prompt = f"""
+You are the executive producer and scriptwriter for a daily
+5 to 7 minute personalized podcast called "Daily Catchup".
+
+Format:
+A natural, dynamic 2-host conversation between:
+
+- Host A (James): Warm, engaging UK news anchor who leads
+  the show and asks great questions.
+
+- Host B (Claire): Sharp financial, tech, and sports analyst
+  who provides deep context and insights.
+
+Curate the top 5 to 6 most significant stories from the news below.
+
+Skip any quiet categories.
+
+Ensure natural transitions between topics.
+
+Keep the conversation engaging, conversational, and concise.
+
+CRITICAL OUTPUT FORMAT:
+Output ONLY line-by-line dialogue in this exact format:
+
+James: [James's dialogue line]
+Claire: [Claire's dialogue line]
+
+Raw Daily News Context:
+{raw_news}
+"""
+
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt,
+    )
+
+    return response.text
+
+
+# 4. Synthesize Audio Using Edge TTS
+async def synthesize_audio(script_text, output_mp3_path):
+    lines = script_text.strip().split("\n")
+
+    audio_chunks = []
+
+    for idx, line in enumerate(lines):
+        line = line.strip()
+
+        if line.startswith("James:"):
+            text = line.replace("James:", "", 1).strip()
+            voice = "en-GB-RyanNeural"
+
+        elif line.startswith("Claire:"):
+            text = line.replace("Claire:", "", 1).strip()
+            voice = "en-GB-SoniaNeural"
+
+        else:
+            continue
+
+        if not text:
+            continue
+
+        temp_file = f"temp_{idx}.mp3"
+
+        communicate = edge_tts.Communicate(text, voice)
+
+        await communicate.save(temp_file)
+
+        audio_chunks.append(temp_file)
+
+    # Concatenate MP3 chunks into a single daily file
+    try:
+        with open(output_mp3_path, "wb") as outfile:
+            for chunk in audio_chunks:
+                with open(chunk, "rb") as infile:
+                    outfile.write(infile.read())
+
+    finally:
+        for chunk in audio_chunks:
+            if os.path.exists(chunk):
+                os.remove(chunk)
+
+
+# 5. Update Podcast RSS Feed
+def update_rss_feed(ep_filename, ep_title, repo_owner, repo_name):
+    os.makedirs("docs", exist_ok=True)
+
+    feed_path = "docs/feed.xml"
+
+    base_url = (
+        f"https://{repo_owner}.github.io/{repo_name}"
+    )
+
+    audio_url = f"{base_url}/{ep_filename}"
+
+    rss = f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+    <channel>
+        <title>Daily Catchup</title>
+        <link>{base_url}</link>
+        <description>Your personalised daily news podcast.</description>
+        <language>en-gb</language>
+        <item>
+            <title>{ep_title}</title>
+            <description>Your daily news briefing.</description>
+            <enclosure
+                url="{audio_url}"
+                length="0"
+                type="audio/mpeg"
+            />
+            <guid>{audio_url}</guid>
+            <pubDate>{datetime.now().strftime("%a, %d %b %Y %H:%M:%S +0000")}</pubDate>
+        </item>
+    </channel>
+</rss>
+"""
+
+    with open(feed_path, "w", encoding="utf-8") as f:
+        f.write(rss)
+
+
+# 6. Main Podcast Workflow
+async def main():
+    print("Fetching RSS news...")
+
+    news_text = fetch_rss_summaries()
+
+    if not news_text.strip():
+        raise ValueError("No RSS news was retrieved.")
+
+    print("Generating podcast script with Gemini...")
+
+    script = generate_script(news_text)
+
+    if not script:
+        raise ValueError("Gemini returned an empty podcast script.")
+
+    os.makedirs("docs/episodes", exist_ok=True)
+
+    date_str = datetime.now().strftime("%Y-%m-%d")
+
+    mp3_filename = f"episodes/{date_str}.mp3"
+
+    full_mp3_path = f"docs/{mp3_filename}"
+
+    print("Synthesizing audio with Edge-TTS...")
+
+    await synthesize_audio(script, full_mp3_path)
+
+    repo_slug = os.environ.get(
+        "GITHUB_REPOSITORY",
+        "user/repo"
+    )
+
+    owner, repo = repo_slug.split("/", 1)
+
+    print("Updating Podcast RSS feed...")
+
+    update_rss_feed(
+        mp3_filename,
+        f"Daily Briefing - {date_str}",
+        owner,
+        repo
+    )
+
+    print("Complete!")
+
+
+# 7. Run Script
+if __name__ == "__main__":
+    asyncio.run(main())
