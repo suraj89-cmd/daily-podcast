@@ -14,12 +14,12 @@ FEEDS = {
     "UK News": "https://feeds.bbci.co.uk/news/uk/rss.xml",
     "London Events": "YOUR_RSS_URL_HERE",
     "Ruislip Local News": "YOUR_RSS_URL_HERE",
-    "Financial Markets & Economy": "YOUR_RSS_URL_HERE",
-    "Risk & Regulation (PRA/ECB/BCBS)": "YOUR_RSS_URL_HERE",
-    "AI Models": "YOUR_RSS_URL_HERE",
+    "Financial Markets & Economy": "https://finance.yahoo.com/news/rssindex",
+    "Risk & Regulation (PRA/ECB/BCBS)": "Yhttps://www.bankofengland.co.uk/rss/news",
+    "AI Models": "https://techcrunch.com/category/artificial-intelligence/feed/",
     "Self Driving Cars": "YOUR_RSS_URL_HERE",
     "Maths Breakthroughs": "YOUR_RSS_URL_HERE",
-    "Pharma & Clinical Trials": "YOUR_RSS_URL_HERE",
+    "Pharma & Clinical Trials": "https://www.fiercepharma.com/rss/xml",
     "Manchester United": (
         "https://feeds.bbci.co.uk/sport/football/"
         "teams/manchester-united/rss.xml"
@@ -150,14 +150,20 @@ async def synthesize_audio(script_text, output_mp3_path):
 
         if line.startswith("James:"):
             text = line.replace("James:", "", 1).strip()
-            voice = "en-GB-RyanNeural"
+            voice = "en-GB-ThomasNeural"
 
         elif line.startswith("Claire:"):
             text = line.replace("Claire:", "", 1).strip()
-            voice = "en-GB-SoniaNeural"
+            voice = "en-GB-MaisieNeural" # Fluid UK Female Voice
 
         else:
             continue
+
+        temp\_file = f"temp\_{idx}.mp3" 
+        # Adding slight rate adjustment makes speech sound more conversational 
+        communicate = edge\_tts.Communicate(text, voice, rate="+2%") 
+        await communicate.save(temp\_file) 
+        audio\_chunks.append(temp\_file)
 
         if not text:
             continue
