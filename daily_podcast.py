@@ -55,11 +55,17 @@ def fetch_rss_summaries():
     return gathered_text
 
 
+
 # 3. Generate Podcast Script Using Gemini
 def generate_script(raw_news):
-    client = genai.Client(
-        api_key=os.environ.get("GEMINI_API_KEY")
-    )
+    api_key = os.environ.get("GEMINI_API_KEY")
+
+    if not api_key:
+        raise ValueError(
+            "GEMINI_API_KEY environment variable is missing."
+        )
+
+    client = genai.Client(api_key=api_key)
 
     prompt = f"""
 You are the executive producer and scriptwriter for a daily
@@ -93,9 +99,12 @@ Raw Daily News Context:
 """
 
     response = client.models.generate_content(
-        model="gemini-1.5-flash",
+        model="gemini-2.5-flash",
         contents=prompt,
     )
+
+    if not response.text:
+        raise ValueError("Gemini returned an empty response.")
 
     return response.text
 
