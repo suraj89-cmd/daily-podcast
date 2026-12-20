@@ -185,11 +185,11 @@ async def synthesize_audio(script_text, output_mp3_path):
         else:
             continue
 
-        temp\_file = f"temp\_{idx}.mp3" 
+        temp_file = f"temp_{idx}.mp3"
         # Adding slight rate adjustment makes speech sound more conversational 
-        communicate = edge\_tts.Communicate(text, voice, rate="+2%") 
-        await communicate.save(temp\_file) 
-        audio\_chunks.append(temp\_file)
+        communicate = edge_tts.Communicate(text, voice, rate="+2%")
+        await communicate.save(temp_file)
+        audio_chunks.append(temp_file)
 
         if not text:
             continue
