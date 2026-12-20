@@ -1,6 +1,8 @@
 import os
 import asyncio
+import re
 import feedparser
+
 import edge_tts
 
 from datetime import datetime
@@ -37,79 +39,90 @@ FEEDS = {
     "AI Models": "https://techcrunch.com/category/artificial-intelligence/feed/",
 
     # 8. Self Driving Cars & Autonomous Vehicles
-    "Self Driving Cars - Motor1": "https://www.motor1.com/rss/category/autonomous-vehicles/",
+    "Self Driving Cars - Motor1": "https://techcrunch.com/category/transportation/feed/",
     "Waymo": "https://waymo.com/blog/rss.xml",
 
     # 9. Maths Breakthroughs
     "Maths Breakthroughs": "https://www.quantamagazine.org/mathematics/feed/",
 
     # 10. Pharma & Clinical Trials
-    "Pharma Research": "https://www.fiercepharma.com/rss/xml",
+    "Pharma Research": "https://www.biopharmadive.com/feeds/news/",
 
     # 11. Manchester United
     "Manchester United": "https://feeds.bbci.co.uk/sport/football/teams/manchester-united/rss.xml",
 }
 
 
-
-
-
 # 2. Fetch RSS News Summaries
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "DailyPodcastBot/1.0"
+)
+
+
 def fetch_rss_summaries():
     gathered_text = ""
 
     for category, url in FEEDS.items():
 
-        if url == "YOUR_RSS_URL_HERE":
-            print(f"Skipping {category}: No RSS URL configured.")
-            continue
-
         print(f"Checking RSS feed: {category}")
 
         try:
-            feed = feedparser.parse(url)
+            # User agent helps prevent HTTP blocks
+            feed = feedparser.parse(
+                url,
+                agent=USER_AGENT
+            )
 
-            if feed.bozo and not feed.entries:
-                print(f"WARNING: Could not read {category}")
-                print(f"Reason: {feed.bozo_exception}")
+            if not feed.entries:
+                print(
+                    f"WARNING: No articles found in {category}"
+                )
                 continue
 
-            entries = feed.entries[:3]
+            print(
+                f"Found {len(feed.entries[:3])} "
+                f"articles in {category}"
+            )
 
-            if not entries:
-                print(f"No articles found for {category}")
-                continue
+            gathered_text += (
+                f"\n=== CATEGORY: {category} ===\n"
+            )
 
-            print(f"Found {len(entries)} articles in {category}")
+            for entry in feed.entries[:3]:
 
-            gathered_text += f"\n=== CATEGORY: {category} ===\n"
+                title = entry.get(
+                    "title",
+                    "No Title"
+                )
 
-            for entry in entries:
-                title = entry.get("title", "")
-                summary = entry.get("summary", "")
+                raw_summary = entry.get(
+                    "summary",
+                    entry.get(
+                        "description",
+                        "No Summary"
+                    )
+                )
 
-                if not summary:
-                    summary = entry.get("description", "")
-
-                if not summary:
-                    summary = title
+                # Remove HTML tags and clean text
+                summary_clean = re.sub(
+                    r"<[^>]+>",
+                    "",
+                    raw_summary
+                ).strip()[:300]
 
                 gathered_text += (
                     f"- Title: {title}\n"
-                    f"  Summary: {summary}\n"
+                    f"  Summary: {summary_clean}\n"
                 )
 
         except Exception as e:
-            print(f"ERROR fetching {category}: {e}")
-            continue
-
-    print(
-        f"Total news characters retrieved: "
-        f"{len(gathered_text)}"
-    )
+            print(
+                f"WARNING: Could not read {category}. "
+                f"Reason: {e}"
+            )
 
     return gathered_text
-
 
 
 # 3. Generate Podcast Script Using Gemini
