@@ -27,33 +27,60 @@ FEEDS = {
 }
 
 
+
 # 2. Fetch RSS News Summaries
 def fetch_rss_summaries():
     gathered_text = ""
 
     for category, url in FEEDS.items():
+
         if url == "YOUR_RSS_URL_HERE":
+            print(f"Skipping {category}: No RSS URL configured.")
             continue
 
-        feed = feedparser.parse(url)
+        print(f"Checking RSS feed: {category}")
 
-        if feed.bozo:
-            print(f"Warning: Problem reading {category}: {feed.bozo_exception}")
-        continue
+        try:
+            feed = feedparser.parse(url)
 
-        gathered_text += f"\n=== CATEGORY: {category} ===\n"
+            if feed.bozo and not feed.entries:
+                print(f"WARNING: Could not read {category}")
+                print(f"Reason: {feed.bozo_exception}")
+                continue
 
-        for entry in feed.entries[:3]:
-            title = entry.get("title", "")
-            summary = entry.get(
-                "summary",
-                entry.get("description", "")
-            )
+            entries = feed.entries[:3]
 
-            gathered_text += (
-                f"- Title: {title}\n"
-                f"  Summary: {summary}\n"
-            )
+            if not entries:
+                print(f"No articles found for {category}")
+                continue
+
+            print(f"Found {len(entries)} articles in {category}")
+
+            gathered_text += f"\n=== CATEGORY: {category} ===\n"
+
+            for entry in entries:
+                title = entry.get("title", "")
+                summary = entry.get("summary", "")
+
+                if not summary:
+                    summary = entry.get("description", "")
+
+                if not summary:
+                    summary = title
+
+                gathered_text += (
+                    f"- Title: {title}\n"
+                    f"  Summary: {summary}\n"
+                )
+
+        except Exception as e:
+            print(f"ERROR fetching {category}: {e}")
+            continue
+
+    print(
+        f"Total news characters retrieved: "
+        f"{len(gathered_text)}"
+    )
 
     return gathered_text
 
