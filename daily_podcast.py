@@ -10,21 +10,43 @@ from xml.etree import ElementTree as ET
 
 # 1. Topic RSS Feeds Mapping
 FEEDS = {
+    # 1. Global News
     "Global News": "https://feeds.bbci.co.uk/news/world/rss.xml",
+
+    # 2. UK News
     "UK News": "https://feeds.bbci.co.uk/news/uk/rss.xml",
-    "London Events": "YOUR_RSS_URL_HERE",
-    "Ruislip Local News": "YOUR_RSS_URL_HERE",
-    "Financial Markets & Economy": "https://finance.yahoo.com/news/rssindex",
-    "Risk & Regulation (PRA/ECB/BCBS)": "Yhttps://www.bankofengland.co.uk/rss/news",
+
+    # 3. London Events & Headlines
+    "London Events": "https://feeds.bbci.co.uk/news/england/london/rss.xml",
+
+    # 4. Ruislip & Local Hillingdon News
+    "Ruislip Local News": "https://ruisliplive.co.uk/news/rss.xml",
+
+    # 5. Financial Markets & Economy
+    "Financial Markets - BBC": "https://feeds.bbci.co.uk/news/business/rss.xml",
+    "Financial Markets - Yahoo": "https://feeds.finance.yahoo.com/rss/2.0/headline?s=^GSPC,MSFT,NVDA,TSLA&region=US&lang=en-US",
+
+    # 6. Risk & Regulatory News
+    "Bank of England & PRA": "https://www.bankofengland.co.uk/rss/news",
+    "European Central Bank": "https://www.ecb.europa.eu/rss/press.html",
+    "BIS & Basel Regulations": "https://www.bis.org/doclist/all_pressrels.rss",
+
+    # 7. AI Models & Technology
     "AI Models": "https://techcrunch.com/category/artificial-intelligence/feed/",
-    "Self Driving Cars": "YOUR_RSS_URL_HERE",
-    "Maths Breakthroughs": "YOUR_RSS_URL_HERE",
-    "Pharma & Clinical Trials": "https://www.fiercepharma.com/rss/xml",
-    "Manchester United": (
-        "https://feeds.bbci.co.uk/sport/football/"
-        "teams/manchester-united/rss.xml"
-    ),
+
+    # 8. Self Driving Cars & Autonomous Vehicles
+    "Self Driving Cars - Motor1": "https://www.motor1.com/rss/category/autonomous-vehicles/",
+
+    # 9. Maths Breakthroughs
+    "Maths Breakthroughs": "https://www.quantamagazine.org/mathematics/feed/",
+
+    # 10. Pharma & Clinical Trials
+    "Pharma Research": "https://www.fiercepharma.com/rss/xml",
+
+    # 11. Manchester United
+    "Manchester United": "https://feeds.bbci.co.uk/sport/football/teams/manchester-united/rss.xml",
 }
+
 
 
 
