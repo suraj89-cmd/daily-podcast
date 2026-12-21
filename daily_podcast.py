@@ -82,7 +82,7 @@ def fetch_rss_summaries():
                 continue
 
             print(
-                f"Found {len(feed.entries[:3])} "
+                f"Found {len(feed.entries[:5])} "
                 f"articles in {category}"
             )
 
@@ -90,7 +90,7 @@ def fetch_rss_summaries():
                 f"\n=== CATEGORY: {category} ===\n"
             )
 
-            for entry in feed.entries[:3]:
+            for entry in feed.entries[:5]:
 
                 title = entry.get(
                     "title",
@@ -110,7 +110,7 @@ def fetch_rss_summaries():
                     r"<[^>]+>",
                     "",
                     raw_summary
-                ).strip()[:300]
+                ).strip()[:800]
 
                 gathered_text += (
                     f"- Title: {title}\n"
