@@ -170,27 +170,33 @@ Claire: [Claire's dialogue line]
 Raw Daily News Context:
 {raw_news}
 """
-max_retries = 5
-retry_delay = 15  # Initial wait time in seconds
+    max_retries = 5
+    retry_delay = 15  # Initial wait time in seconds
 
-for attempt in range(1, max_retries + 1):
-    try:
-        print(f"Generating script with Gemini (Attempt {attempt}/{max_retries})...")
+    for attempt in range(1, max_retries + 1):
+        try:
+            print(
+                f"Generating script with Gemini "
+                f"(Attempt {attempt}/{max_retries})..."
+            )
             response = client.models.generate_content(
                 model="gemini-3.5-flash-lite",
                 contents=prompt,
             )
-        return response.text
+            return response.text
 
-    except (errors.ServerError, errors.APIError, Exception) as e:
-        print(f"Gemini API attempt {attempt} failed: {e}")
-        if attempt < max_retries:
-            print(f"Model busy/unavailable. Waiting {retry_delay} seconds before retrying...")
-            time.sleep(retry_delay)
-            retry_delay *= 2  # Exponential backoff: 15s, 30s, 60s, 120s
-        else:
-            print("All retry attempts exhausted.")
-        raise e
+        except (errors.ServerError, errors.APIError, Exception) as e:
+            print(f"Gemini API attempt {attempt} failed: {e}")
+            if attempt < max_retries:
+                print(
+                    "Model busy/unavailable. "
+                    f"Waiting {retry_delay} seconds before retrying..."
+                )
+                time.sleep(retry_delay)
+                retry_delay *= 2  # Exponential backoff: 15s, 30s, 60s, 120s
+            else:
+                print("All retry attempts exhausted.")
+            raise e
 
 
 # 4. Synthesize Audio Using Edge TTS
