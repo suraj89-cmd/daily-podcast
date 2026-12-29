@@ -66,24 +66,22 @@ USER_AGENT = (
 
 def fetch_rss_summaries():
     gathered_text = ""
-
+    # Cutoff time: 48 hours ago
+    two_days_ago = datetime.utcnow() - timedelta(days=2)
+    
     for category, url in FEEDS.items():
-
         print(f"Checking RSS feed: {category}")
-
         try:
             # User agent helps prevent HTTP blocks
             feed = feedparser.parse(
                 url,
                 agent=USER_AGENT
             )
-
             if not feed.entries:
                 print(
                     f"WARNING: No articles found in {category}"
                 )
                 continue
-
             print(
                 f"Found {len(feed.entries[:5])} "
                 f"articles in {category}"
@@ -94,19 +92,15 @@ def fetch_rss_summaries():
             )
 
             for entry in feed.entries[:5]:
+                # Check publication date if available
+                pub_parsed = entry.get('published_parsed') or entry.get('updated_parsed')
+                if pub_parsed:
+                    entry_date = datetime.fromtimestamp(time.mktime(pub_parsed))
+                    if entry_date < two_days_ago:
+                        continue  # Skip stories older than 2 days
 
-                title = entry.get(
-                    "title",
-                    "No Title"
-                )
-
-                raw_summary = entry.get(
-                    "summary",
-                    entry.get(
-                        "description",
-                        "No Summary"
-                    )
-                )
+                title = entry.get("title","No Title")
+                raw_summary = entry.get("summary",entry.get("description","No Summary"))
 
                 # Remove HTML tags and clean text
                 summary_clean = re.sub(
