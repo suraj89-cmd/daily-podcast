@@ -10,6 +10,9 @@ from datetime import datetime
 from google import genai
 from xml.etree import ElementTree as ET
 
+import time
+from google.genai import errors
+
 
 
 # 1. Topic RSS Feeds Mapping
@@ -167,16 +170,27 @@ Claire: [Claire's dialogue line]
 Raw Daily News Context:
 {raw_news}
 """
+max_retries = 5
+retry_delay = 15  # Initial wait time in seconds
 
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt,
-    )
+for attempt in range(1, max_retries + 1):
+    try:
+        print(f"Generating script with Gemini (Attempt {attempt}/{max_retries})...")
+            response = client.models.generate_content(
+                model="gemini-3.5-flash-lite",
+                contents=prompt,
+            )
+        return response.text
 
-    if not response.text:
-        raise ValueError("Gemini returned an empty response.")
-
-    return response.text
+    except (errors.ServerError, errors.APIError, Exception) as e:
+        print(f"Gemini API attempt {attempt} failed: {e}")
+        if attempt < max_retries:
+            print(f"Model busy/unavailable. Waiting {retry_delay} seconds before retrying...")
+            time.sleep(retry_delay)
+            retry_delay *= 2  # Exponential backoff: 15s, 30s, 60s, 120s
+        else:
+            print("All retry attempts exhausted.")
+        raise e
 
 
 # 4. Synthesize Audio Using Edge TTS
