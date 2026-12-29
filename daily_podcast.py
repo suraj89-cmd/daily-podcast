@@ -144,6 +144,11 @@ def generate_script(raw_news):
 You are the executive producer and scriptwriter for a daily
 5 to 7 minute personalized podcast called "Daily Catchup".
 
+STORY SELECTION & FRESHNESS RULES:
+    - Select 5 to 7 of the most significant and FRESH stories from the provided news below.
+    - ONLY focus on news published in the last 24 to 48 hours. Ignore quiet, stale, or routine updates.
+    - Do NOT repeat generic historical background unless directly relevant to today's new development.
+
 Format:
 A natural, dynamic 2-host conversation between:
 
@@ -152,10 +157,6 @@ A natural, dynamic 2-host conversation between:
 
 - Host B (Claire): Sharp financial, tech, and sports analyst
   who provides deep context and insights.
-
-Curate the top 5 to 6 most significant stories from the news below.
-
-Skip any quiet categories.
 
 Ensure natural transitions between topics.
 
