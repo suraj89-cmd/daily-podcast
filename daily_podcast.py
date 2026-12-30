@@ -6,7 +6,7 @@ import feedparser
 import subprocess
 import edge_tts
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from google import genai
 from xml.etree import ElementTree as ET
 
